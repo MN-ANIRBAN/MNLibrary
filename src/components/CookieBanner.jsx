@@ -57,12 +57,21 @@ export default function CookieBanner({ onOpenPrivacy }) {
         gap: 14,
         animation: 'cookieSlideUp 0.35s cubic-bezier(0.34,1.56,0.64,1)',
       }}
+      className="cookie-consent-banner"
     >
-      {/* Slide-up animation */}
+      {/* Slide-up animation + mobile bottom nav clearance */}
       <style>{`
         @keyframes cookieSlideUp {
           from { opacity: 0; transform: translateX(-50%) translateY(24px); }
           to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        @media (max-width: 768px) {
+          .cookie-consent-banner {
+            bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+            width: calc(100vw - 24px) !important;
+            padding: 14px 16px !important;
+            border-radius: 14px !important;
+          }
         }
       `}</style>
 

@@ -5,7 +5,7 @@ import {
   Loader2, BookOpen, Lock, Send, X, UserCheck, Clock, Trash2, Hourglass, Activity, MoreHorizontal, UserPlus, ImagePlus, User
 } from "lucide-react";
 import { useGroups } from "../hooks/useGroups";
-import { uploadToImgBB } from "../supabase/groupService";
+import { uploadGroupImage } from "../supabase/groupService";
 import { supabase } from "../supabase/config";
 import GroupBookCard from "./GroupBookCard";
 import GroupBookLogTable from "./GroupBookLogTable";
@@ -331,15 +331,17 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
                     style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column' }}
                   >
                     {/* Header Area: Tab + Info */}
-                    <div style={{
+                    <div className="group-tab-header-row" style={{
                       display: 'flex',
                       alignItems: 'flex-end',
                       justifyContent: 'space-between',
                       position: 'relative',
                       zIndex: 2,
+                      flexWrap: 'wrap',
+                      gap: '8px'
                     }}>
                       {/* Left Tab */}
-                      <div style={{
+                      <div className="group-tab-left" style={{
                         background: 'var(--ref-card-bg)',
                         borderRadius: '24px 24px 0 0',
                         padding: '12px 20px',
@@ -351,7 +353,7 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
                         boxShadow: '0 -4px 20px rgba(0,0,0,0.02)'
                       }}>
                         {/* The swooping fillet using SVG */}
-                        <svg width="40" height="40" viewBox="0 0 40 40" style={{ position: 'absolute', right: -40, bottom: 0, zIndex: 4, pointerEvents: 'none' }}>
+                        <svg className="group-fillet-svg" width="40" height="40" viewBox="0 0 40 40" style={{ position: 'absolute', right: -40, bottom: 0, zIndex: 4, pointerEvents: 'none' }}>
                           <path d="M0,0 L0,40 L40,40 A40,40 0 0,1 0,0 Z" fill="var(--ref-card-bg)" />
                         </svg>
 
@@ -581,18 +583,9 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             className="expanded-group-fullscreen-ai"
-            style={{
-              position: 'fixed', inset: 0, zIndex: 1000,
-              display: 'flex', flexDirection: 'row',
-              padding: 'clamp(12px, 2vw, 24px)', gap: 'clamp(12px, 2vw, 24px)',
-              overflow: 'hidden'
-            }}
           >
             {/* Column 1: Left Sidebar */}
-            <div style={{
-              width: 'clamp(220px, 20vw, 260px)', display: 'flex', flexDirection: 'column', flexShrink: 0,
-              gap: '24px', padding: '16px 12px'
-            }}>
+            <div className="group-fs-sidebar">
               {/* Sidebar Header (Group Info) */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px' }}>
                 <div style={{
@@ -616,7 +609,7 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
               </div>
 
               {/* Vertical Tabs Navigation */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="group-fs-tabs-nav">
                 {['books', 'chat', 'settings'].map(tab => (
                   <button
                     key={tab}
@@ -639,7 +632,7 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
               </div>
 
               {/* Bottom Profile */}
-              <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 12, padding: '12px' }}>
+              <div className="group-sidebar-profile" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 12, padding: '12px' }}>
                 <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#d1d5db', overflow: 'hidden' }}>
                   {user?.profile?.profile_picture_url || user?.user_metadata?.avatar_url ? (
                     <img src={user?.profile?.profile_picture_url || user?.user_metadata?.avatar_url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="Profile" />
@@ -659,9 +652,7 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
             </div>
 
             {/* Column 2: Center Main Content */}
-            <div style={{
-              flex: 1, display: 'flex', flexDirection: 'column', gap: 16
-            }}>
+            <div className="group-fs-main">
               {/* Floating Header Row */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px' }}>
                 <div>
@@ -827,7 +818,7 @@ export default function GroupPanel({ user, onUserClick, onStatusChange }) {
                                     if (!file) return;
                                     setUploadingImage(prev => ({ ...prev, [group.id]: true }));
                                     try {
-                                      const url = await uploadToImgBB(file);
+                                      const url = await uploadGroupImage(file);
                                       setUploadedImageUrl(prev => ({ ...prev, [group.id]: url }));
                                     } catch (error) {
                                       alert("Upload failed: " + error.message);

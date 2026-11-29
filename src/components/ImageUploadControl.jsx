@@ -8,7 +8,7 @@ import 'react-image-crop/dist/ReactCrop.css';
 import { supabase } from '../supabase/config';
 import { validateImageFile } from '../utils/fileValidator';
 import { getUserFacingError } from '../utils/errorHandler';
-import imageCompression from 'browser-image-compression';
+import { uploadImageToImageKit } from '../utils/imageUpload';
 import './ImageUploadControl.css';
 
 export default function ImageUploadControl({
@@ -50,50 +50,29 @@ export default function ImageUploadControl({
     return () => stopCamera();
   }, []);
 
-  const uploadToImgbb = async (fileOrBlob) => {
+  const uploadToImageKit = async (fileOrBlob) => {
     setIsUploading(true);
     const toastId = toast.loading("Compressing and uploading image...");
     try {
-      let fileToUpload = fileOrBlob;
-      if (fileOrBlob && fileOrBlob.type && fileOrBlob.type.startsWith('image/')) {
-        try {
-          const options = {
-            maxSizeMB: 0.3,
-            maxWidthOrHeight: 1200,
-            useWebWorker: true,
-            initialQuality: 0.8
-          };
-          fileToUpload = await imageCompression(fileOrBlob, options);
-        } catch (error) {
-          console.error("Compression error:", error);
-        }
-      }
-
-      const formData = new FormData();
-      formData.append('image', fileToUpload);
-
       const { data: { session } } = await supabase.auth.getSession();
       const userId = session?.user?.id;
-      if (userId) {
-        const originalName = fileOrBlob.name || 'image';
-        const nameWithoutExt = originalName.split('.')[0];
-        const newName = `${userId}_${nameWithoutExt}`;
-        formData.append('name', newName);
-      }
+      const originalName = fileOrBlob?.name || 'image.jpg';
+      const fileName = userId ? `${userId}_${originalName}` : originalName;
 
-      const response = await fetch(`/api/imgbb`, {
-        method: 'POST',
-        body: formData
+      const { url } = await uploadImageToImageKit(fileOrBlob, {
+        folder: '/book-covers',
+        fileName,
+        compression: {
+          maxSizeMB: 0.3,
+          maxWidthOrHeight: 1200,
+          useWebWorker: true,
+          initialQuality: 0.8,
+        },
       });
 
-      const data = await response.json();
-      if (data.success && data.data && data.data.url) {
-        onChange(data.data.url, data.data.delete_url);
-        toast.success("Image uploaded successfully!", { id: toastId });
-        setLinkInput(data.data.url);
-      } else {
-        toast.error("Failed to upload image. Please try again.", { id: toastId });
-      }
+      onChange(url, null);
+      toast.success("Image uploaded successfully!", { id: toastId });
+      setLinkInput(url);
     } catch (error) {
       toast.error(getUserFacingError(error, 'ImageUpload'), { id: toastId });
     } finally {
@@ -276,7 +255,7 @@ export default function ImageUploadControl({
       setImgSrc('');
       setCrop(undefined);
       setCompletedCrop(null);
-      uploadToImgbb(originalFile).catch(() => { });
+      uploadToImageKit(originalFile).catch(() => { });
       setOriginalFile(null);
       if (queueRef.current.length === 0) setTotalFilesCount(0);
       processNextInQueue();
@@ -291,7 +270,7 @@ export default function ImageUploadControl({
         setImgSrc('');
         setCrop(undefined);
         setCompletedCrop(null);
-        uploadToImgbb(croppedBlob).catch(() => { });
+        uploadToImageKit(croppedBlob).catch(() => { });
         if (queueRef.current.length === 0) setTotalFilesCount(0);
         processNextInQueue();
       } catch (e) {
@@ -299,7 +278,7 @@ export default function ImageUploadControl({
       }
     } else if (originalFile) {
       setImgSrc('');
-      uploadToImgbb(originalFile).catch(() => { });
+      uploadToImageKit(originalFile).catch(() => { });
       if (queueRef.current.length === 0) setTotalFilesCount(0);
       processNextInQueue();
     }

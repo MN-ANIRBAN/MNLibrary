@@ -17,7 +17,7 @@ export default function GroupBookLogTable({ books, partnerName, isReadOnly, curr
   if (!books || books.length === 0) return null;
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px', padding: '8px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: '16px', padding: '8px' }}>
       {books.map((book) => {
         const myNameUpper = (currentUser?.profile?.full_name || currentUser?.user_metadata?.display_name || currentUser?.email?.split('@')[0] || "ME").toUpperCase();
         const myEmailPrefixUpper = currentUser?.email?.split('@')[0]?.toUpperCase() || "";

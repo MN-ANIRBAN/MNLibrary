@@ -20,6 +20,7 @@ export default function BookImageModal({ book, onClose, currentUser }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditingDesc, setIsEditingDesc] = useState(false);
   const [draggedIdx, setDraggedIdx] = useState(null);
+  const [mobileTab, setMobileTab] = useState("cover");
 
   const isAdmin = currentUser?.profile?.role === 'admin';
   const isAuthorized = isAdmin || (currentUser && book.userId === currentUser.id);
@@ -213,13 +214,38 @@ export default function BookImageModal({ book, onClose, currentUser }) {
           <X size={24} />
         </button>
 
-        <div className={`trifold-scene ${isOpen ? 'open' : ''}`} onClick={(e) => e.stopPropagation()}>
+        <div className={`trifold-scene ${isOpen ? 'open' : ''} mobile-tab-${mobileTab}`} onClick={(e) => e.stopPropagation()}>
+
+          {/* Mobile Tab Switcher */}
+          <div className="trifold-mobile-tabs">
+            <button
+              type="button"
+              className={`trifold-tab-btn ${mobileTab === 'cover' ? 'active' : ''}`}
+              onClick={() => setMobileTab('cover')}
+            >
+              Cover
+            </button>
+            <button
+              type="button"
+              className={`trifold-tab-btn ${mobileTab === 'desc' ? 'active' : ''}`}
+              onClick={() => setMobileTab('desc')}
+            >
+              Details
+            </button>
+            <button
+              type="button"
+              className={`trifold-tab-btn ${mobileTab === 'media' ? 'active' : ''}`}
+              onClick={() => setMobileTab('media')}
+            >
+              Gallery ({allImages.length})
+            </button>
+          </div>
 
           {/* CENTER PANEL is now the COVER */}
           <div className="trifold-center">
 
             {/* Left Panel (Description) */}
-            <div className="trifold-left">
+            <div className="trifold-left mobile-desc-panel">
               <div className="trifold-panel-content" style={{ transform: 'translateZ(1px)' }}>
                 <div className="crease-shadow-left"></div>
                 <div style={{ position: 'absolute', inset: 0, padding: '30px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
@@ -257,7 +283,7 @@ export default function BookImageModal({ book, onClose, currentUser }) {
             </div>
 
             {/* Right Panel (Admin / Images) */}
-            <div className="trifold-right">
+            <div className="trifold-right mobile-media-panel">
               <div className="trifold-panel-content" style={{ transform: 'translateZ(1px)' }}>
                 <div className="crease-shadow-right"></div>
 
@@ -348,7 +374,7 @@ export default function BookImageModal({ book, onClose, currentUser }) {
             </div>
 
             {/* Center Panel Content (Cover) is rendered LAST inside .trifold-center so it's structurally inside but visually on top */}
-            <div className="trifold-panel-content">
+            <div className="trifold-panel-content mobile-cover-panel">
               <div className="cover-image-container">
                 {primaryCover ? (
                   <img

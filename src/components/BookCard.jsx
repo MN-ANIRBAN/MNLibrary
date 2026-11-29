@@ -245,8 +245,7 @@ export default function BookCard({ book, onEdit, onDelete, onStatusChange, myNam
     <div
       className={`flip-card-container modern-pro ${ownData.type === 'mine' ? 'owned-book' : ''}`}
       style={{
-        height: isWishlistCard ? '293px' : '344px',
-        maxWidth: isWishlistCard ? '188px' : '100%',
+        maxWidth: isWishlistCard ? '188px' : '220px',
         margin: '0 auto',
       }}
       onContextMenu={(e) => e.preventDefault()}

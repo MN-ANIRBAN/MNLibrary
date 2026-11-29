@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { UploadCloud, Loader2, CheckCircle2, XCircle, X, Camera, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
-import imageCompression from 'browser-image-compression';
+import { uploadImageToImageKit } from '../utils/imageUpload';
 
 const GENRES = [
   "Academic", "Adventure", "Biography", "Business", "Contemporary", "Crime",
@@ -106,40 +106,24 @@ export default function BulkAIScanner({ onClose, onAddBook, myName, isDuplicateB
     }
   };
 
-  const uploadToImgbb = async (file) => {
-    let fileToUpload = file;
-    if (file && file.type && file.type.startsWith('image/')) {
-      try {
-        fileToUpload = await imageCompression(file, {
-          maxSizeMB: 0.3,
-          maxWidthOrHeight: 1200,
-          useWebWorker: true,
-        });
-      } catch (e) {
-        console.error("Bulk AI Compression failed:", e);
-      }
-    }
-    const formData = new FormData();
-    formData.append('image', fileToUpload);
-    
-    const response = await fetch(`/api/imgbb`, {
-      method: 'POST',
-      body: formData
+  const uploadCoverImage = async (file) => {
+    const { url } = await uploadImageToImageKit(file, {
+      folder: '/book-covers',
+      compression: {
+        maxSizeMB: 0.3,
+        maxWidthOrHeight: 1200,
+        useWebWorker: true,
+      },
     });
-
-    const data = await response.json();
-    if (data.success && data.data && data.data.url) {
-      return data.data.url;
-    }
-    throw new Error("ImgBB Upload Failed");
+    return url;
   };
 
   const processJob = async (job, index) => {
     try {
       if (job.files.length === 0) return;
 
-      // 1. Upload all to ImgBB
-      const coverUrls = await Promise.all(job.files.map(f => uploadToImgbb(f)));
+      // 1. Upload all to ImageKit
+      const coverUrls = await Promise.all(job.files.map(f => uploadCoverImage(f)));
 
       // 2. Convert all to Base64 inline parts for Gemini
       const imageParts = await Promise.all(job.files.map(async (file) => {
@@ -301,8 +285,8 @@ If a field is not found, return an empty string. Return ONLY valid JSON.`;
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 20, opacity: 0, scale: 0.95 }}
           style={{
-            background: 'var(--bg-card)', padding: '24px', borderRadius: '16px',
-            width: '90%', maxWidth: '700px', maxHeight: '90vh', overflowY: 'auto',
+            background: 'var(--bg-card)', padding: 'clamp(14px, 3vw, 24px)', borderRadius: '16px',
+            width: 'min(700px, 95vw)', maxHeight: '90vh', overflowY: 'auto',
             boxShadow: '0 20px 40px rgba(0,0,0,0.3)', border: '1px solid var(--border)',
             display: 'flex', flexDirection: 'column'
           }}
@@ -348,7 +332,7 @@ If a field is not found, return an empty string. Return ONLY valid JSON.`;
                 )}
                 {job.status === 'pending' && !isProcessing && (
                   <>
-                    <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                       <input 
                         type="file" multiple accept="image/*" 
                         id={`file-upload-${job.id}`}

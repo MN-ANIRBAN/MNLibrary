@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LifeBuoy, Plus, MessageSquare, Clock, CheckCircle, AlertCircle, X, Send, Tag, Type, AlignLeft, AlertOctagon, Activity, Image as ImageIcon, Paperclip, Search, ArrowLeft, User, Mail, Phone, Calendar, ChevronDown, Reply } from 'lucide-react';
 import { validateImageFile } from '../utils/fileValidator';
 import { getUserFacingError } from '../utils/errorHandler';
+import { uploadImageToImageKit } from '../utils/imageUpload';
 
 export default function SupportPanel({ user, isAdmin, onUserClick }) {
   const [tickets, setTickets] = useState([]);
@@ -38,7 +39,7 @@ export default function SupportPanel({ user, isAdmin, onUserClick }) {
     return `#MNL-${id.toString().substring(0, 6).toUpperCase()}`;
   };
 
-  const uploadToImgBB = async (file) => {
+  const uploadSupportImage = async (file) => {
     if (!file) return null;
 
     // Validate file before uploading (type + magic bytes + size)
@@ -48,22 +49,19 @@ export default function SupportPanel({ user, isAdmin, onUserClick }) {
       return null;
     }
 
-    const formData = new FormData();
-    formData.append("image", file);
     try {
-      const response = await fetch(`/api/imgbb`, {
-        method: "POST",
-        body: formData,
+      const { url } = await uploadImageToImageKit(file, {
+        folder: '/support',
+        compression: {
+          maxSizeMB: 0.5,
+          maxWidthOrHeight: 1600,
+          useWebWorker: true,
+        },
       });
-      const data = await response.json();
-      if (data.success) {
-        return data.data.url;
-      } else {
-        throw new Error(data.error?.message || "ImgBB upload failed");
-      }
+      return url;
     } catch (err) {
-      console.error("ImgBB upload error:", err);
-      toast.error(getUserFacingError(err, 'SupportImgBB'));
+      console.error("ImageKit upload error:", err);
+      toast.error(getUserFacingError(err, 'SupportImageKit'));
       return null;
     }
   };
@@ -184,7 +182,7 @@ export default function SupportPanel({ user, isAdmin, onUserClick }) {
       let imageUrl = null;
       if (newTicketImage) {
         toast.loading('Uploading image...', { id: 'upload' });
-        imageUrl = await uploadToImgBB(newTicketImage);
+        imageUrl = await uploadSupportImage(newTicketImage);
         toast.dismiss('upload');
       }
 
@@ -263,7 +261,7 @@ export default function SupportPanel({ user, isAdmin, onUserClick }) {
       let imageUrl = null;
       if (replyImage) {
         toast.loading('Uploading image...', { id: 'upload-reply' });
-        imageUrl = await uploadToImgBB(replyImage);
+        imageUrl = await uploadSupportImage(replyImage);
         toast.dismiss('upload-reply');
       }
 
@@ -1006,8 +1004,10 @@ export default function SupportPanel({ user, isAdmin, onUserClick }) {
           .hd-container {
             flex-direction: column;
             gap: 16px;
-            padding: 16px;
-            margin: 16px;
+            padding: 12px;
+            margin: 8px 4px;
+            width: calc(100% - 8px);
+            box-sizing: border-box;
           }
           .hd-left {
             width: 100%;
@@ -1025,7 +1025,28 @@ export default function SupportPanel({ user, isAdmin, onUserClick }) {
             display: flex;
           }
           .hd-chat-bubble {
-            max-width: 90%;
+            max-width: 88%;
+          }
+          .hd-chat-reply-btn {
+            position: static;
+            transform: none;
+            right: auto;
+            left: auto;
+            opacity: 0.8;
+            margin-top: 6px;
+          }
+          .hd-chat-bubble.own .hd-chat-reply-btn {
+            left: auto;
+            right: auto;
+          }
+          .hd-action-bar {
+            margin-bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+            padding: 10px 14px;
+            gap: 8px;
+          }
+          .hd-action-submit {
+            padding: 10px 18px;
+            font-size: 13px;
           }
           .hd-tabs-container {
             margin: 0 0 16px 0;

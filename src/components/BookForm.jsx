@@ -682,7 +682,7 @@ If a field is not found, return an empty string. Return ONLY valid JSON.`;
           <button className="close-circle-btn" onClick={handleClose}><X size={20} /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modern-body" style={{ paddingBottom: '250px' }}>
+        <form onSubmit={handleSubmit} className="modern-body" style={{ paddingBottom: '30px' }}>
 
           {/* Section 1: Identity */}
           <div className="form-section">

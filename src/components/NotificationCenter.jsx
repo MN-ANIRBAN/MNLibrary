@@ -51,7 +51,7 @@ export default function NotificationCenter({ user, onOpenTab }) {
   const unreadSysNotifs = notifications.filter(n => !n.is_read);
 
   if (totalNotifications === 0 && unreadSysNotifs.length === 0 && (!invitations || invitations.length === 0)) return (
-    <div className="invitation-badge-container">
+    <div className="invitation-badge-container" ref={dropdownRef} style={{ position: 'relative', zIndex: isOpen ? 9999 : 20 }}>
       <button
         className="invitation-bell-btn"
         onClick={() => setIsOpen(!isOpen)}
@@ -72,7 +72,7 @@ export default function NotificationCenter({ user, onOpenTab }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.18 }}
-            style={{ position: 'absolute', top: 'calc(100% + 12px)', left: 0, zIndex: 2000, width: 'min(320px, calc(100vw - 32px))', background: '#c1fd69', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }}
+            style={{ position: 'absolute', top: 'calc(100% + 12px)', right: 0, left: 'auto', zIndex: 9999, width: 'min(320px, calc(100vw - 24px))', background: '#c1fd69', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }}
           >
             <div className="invitation-dropdown-header" style={{
               padding: '16px 20px', borderBottom: '1px solid rgba(0,0,0,0.1)',
@@ -98,7 +98,7 @@ export default function NotificationCenter({ user, onOpenTab }) {
   );
 
   return (
-    <div className="invitation-badge-container" ref={dropdownRef} style={{ position: 'relative' }}>
+    <div className="invitation-badge-container" ref={dropdownRef} style={{ position: 'relative', zIndex: isOpen ? 9999 : 20 }}>
       <button
         className="invitation-bell-btn"
         onClick={() => setIsOpen(!isOpen)}
@@ -133,7 +133,7 @@ export default function NotificationCenter({ user, onOpenTab }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.18 }}
-            style={{ position: 'absolute', top: 'calc(100% + 12px)', left: 0, zIndex: 2000, width: 'min(350px, calc(100vw - 32px))', background: '#c1fd69', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }}
+            style={{ position: 'absolute', top: 'calc(100% + 12px)', right: 0, left: 'auto', zIndex: 9999, width: 'min(350px, calc(100vw - 24px))', background: '#c1fd69', borderRadius: 16, boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }}
           >
             <div className="invitation-dropdown-header" style={{
               padding: '16px 20px', borderBottom: '1px solid rgba(0,0,0,0.1)',

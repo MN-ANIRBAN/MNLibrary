@@ -76,7 +76,7 @@ const CustomDropdown = ({
   }, [options, searchQuery]);
 
   return (
-    <div className={`custom-dropdown-wrapper ${isOpen ? 'is-open' : ''}`} ref={dropdownRef}>
+    <div className={`custom-dropdown-wrapper ${isOpen ? 'is-open' : ''}`} ref={dropdownRef} style={{ position: 'relative', zIndex: isOpen ? 100 : 1 }}>
       <button 
         className={`dropdown-trigger ${isOpen ? 'open' : ''}`}
         onClick={toggleDropdown}

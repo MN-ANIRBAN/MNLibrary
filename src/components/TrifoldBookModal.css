@@ -401,3 +401,137 @@
 [data-theme="light"] .trifold-section-title::after {
   background: linear-gradient(to right, rgba(0,0,0,0.1), transparent);
 }
+
+/* Hide mobile tabs on desktop */
+.trifold-mobile-tabs {
+  display: none;
+}
+
+/* ── Mobile Responsive Trifold Modal ── */
+@media (max-width: 768px) {
+  .trifold-overlay {
+    padding: 8px;
+    align-items: flex-end;
+  }
+
+  .trifold-scene {
+    perspective: none !important;
+    aspect-ratio: unset !important;
+    min-height: unset !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 90dvh !important;
+    max-height: 90dvh !important;
+    background: var(--bg-card, #0f172a) !important;
+    border-radius: 28px 28px 0 0 !important;
+    border: 1px solid var(--border) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+  }
+
+  .trifold-mobile-tabs {
+    display: flex !important;
+    gap: 6px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-secondary, rgba(255, 255, 255, 0.05));
+    width: 100%;
+    z-index: 100;
+    box-sizing: border-box;
+  }
+
+  .trifold-tab-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated, transparent);
+    color: var(--text-2, #94a3b8);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .trifold-tab-btn.active {
+    background: var(--pro-primary, #6366f1) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3) !important;
+  }
+
+  .trifold-center {
+    position: relative !important;
+    width: 100% !important;
+    height: calc(100% - 56px) !important;
+    transform: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  .trifold-left,
+  .trifold-right {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: var(--bg-card, #0f172a) !important;
+    display: none !important;
+    overflow-y: auto !important;
+  }
+
+  [data-theme="light"] .trifold-left,
+  [data-theme="light"] .trifold-right {
+    background: rgba(255, 255, 255, 0.98) !important;
+  }
+
+  .mobile-tab-desc .trifold-left {
+    display: block !important;
+    z-index: 50 !important;
+  }
+
+  .mobile-tab-media .trifold-right {
+    display: block !important;
+    z-index: 50 !important;
+  }
+
+  .mobile-tab-cover .mobile-cover-panel {
+    display: block !important;
+  }
+
+  .mobile-tab-desc .mobile-cover-panel,
+  .mobile-tab-media .mobile-cover-panel {
+    display: none !important;
+  }
+
+  .trifold-close-btn {
+    top: 8px !important;
+    right: 8px !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+  }
+
+  .trifold-save-btn {
+    top: 8px !important;
+    right: 48px !important;
+    height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
+  }
+
+  .crease-shadow-left,
+  .crease-shadow-right {
+    display: none !important;
+  }
+}

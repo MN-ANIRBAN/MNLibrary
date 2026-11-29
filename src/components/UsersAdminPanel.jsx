@@ -85,7 +85,7 @@ export default function UsersAdminPanel({ onSelectUser }) {
       </div>
 
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px', padding: '10px 0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px', padding: '10px 0' }}>
           {[...Array(6)].map((_, i) => (
             <div key={i} className="skeleton-card" style={{ height: '140px', padding: '24px', flexDirection: 'row', alignItems: 'center' }}>
                <div className="skeleton-wrapper skeleton-circle" style={{ width: 56, height: 56 }}></div>
@@ -99,7 +99,7 @@ export default function UsersAdminPanel({ onSelectUser }) {
       ) : (
         <div className="users-list-container">
           {filteredUsers.length > 0 ? (
-            <div className="premium-user-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '24px', padding: '10px 0' }}>
+            <div className="premium-user-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px', padding: '10px 0' }}>
               {filteredUsers.map((user, index) => (
                 <div 
                   key={user.id} 

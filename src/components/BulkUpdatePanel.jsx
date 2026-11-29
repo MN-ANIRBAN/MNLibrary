@@ -439,7 +439,7 @@ GRANT EXECUTE ON FUNCTION admin_insert_bulk_log(jsonb) TO anon;
       <AnimatePresence>
         {showConfirm && (
           <div className="book-image-modal-overlay" onClick={() => setShowConfirm(false)}>
-            <div className="bulk-confirm-card" onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: '24px', padding: '32px', maxWidth: '400px', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+            <div className="bulk-confirm-card" onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: '24px', padding: 'clamp(20px, 5vw, 32px)', width: 'min(400px, calc(100vw - 32px))', maxWidth: '400px', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
               <AlertCircle size={48} color="#eab308" style={{ margin: '0 auto 16px' }} />
               <h3 style={{ fontSize: '20px', fontWeight: '700', marginBottom: '12px', color: '#1e293b' }}>Confirm Bulk Update</h3>
               <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 24px', lineHeight: 1.6 }}>
