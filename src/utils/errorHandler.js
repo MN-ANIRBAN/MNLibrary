@@ -88,7 +88,7 @@ export function getUserFacingError(err, context = '') {
   if (rawMessage === 'RPC_MISSING_BOOKS' || rawMessage === 'RPC_MISSING_BULKLOGS') {
     return 'Database configuration error. Please contact support.';
   }
-  if (rawMessage.startsWith('ImgBB API key')) {
+  if (rawMessage.startsWith('ImgBB API key') || rawMessage.startsWith('ImageKit API key')) {
     return 'Image upload service is not configured. Please contact support.';
   }
 
