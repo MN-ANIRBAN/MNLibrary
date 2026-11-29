@@ -260,3 +260,35 @@
     font-size: 2rem;
   }
 }
+
+@media (max-width: 480px) {
+  .shared-book-container {
+    padding: 12px;
+  }
+
+  .shared-book-header {
+    margin-bottom: 20px;
+  }
+
+  .shared-book-layout {
+    padding: 16px;
+    border-radius: 18px;
+    gap: 20px;
+  }
+
+  .shared-book-cover-section {
+    max-width: 200px;
+  }
+
+  .shared-book-title {
+    font-size: 1.4rem;
+  }
+
+  .shared-book-author {
+    font-size: 1rem;
+  }
+
+  .shared-book-synopsis {
+    padding: 16px;
+  }
+}

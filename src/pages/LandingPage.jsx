@@ -109,7 +109,7 @@ export default function LandingPage({ onLoginClick, onOpenPrivacy, onOpenTerms }
 
       {/* Features Section */}
       {/* Features Section */}
-      <section className="landing-features" style={{ padding: '5rem 2rem', maxWidth: '1100px', margin: '0 auto' }}>
+      <section className="landing-features" style={{ padding: 'clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 2rem)', maxWidth: '1100px', margin: '0 auto' }}>
         <style>{`
           .bento-grid {
             display: grid;
@@ -118,8 +118,7 @@ export default function LandingPage({ onLoginClick, onOpenPrivacy, onOpenTerms }
           }
           .bento-card {
             background: var(--bg-secondary);
-            padding: 2.5rem;
-            borderRadius: 24px;
+            padding: clamp(1.25rem, 4vw, 2.5rem);
             border: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;

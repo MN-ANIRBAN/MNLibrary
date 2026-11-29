@@ -1090,18 +1090,19 @@ export default function MainApp({ user, onProfileRefresh }) {
   return (
     <div className="app-container">
       {/* Mobile Header */}
-      <header className="mobile-header" style={{ position: 'relative', overflow: 'hidden' }}>
+      <header className="mobile-header" style={{ position: 'sticky', top: 0, zIndex: 1000, overflow: 'visible' }}>
         {userCoverUrl && (
-          <div style={{
-            position: 'absolute', inset: '-40px',
-            backgroundImage: `url(${userCoverUrl})`,
-            backgroundSize: 'cover', backgroundPosition: 'center',
-            filter: 'blur(30px) saturate(250%)',
-            opacity: theme === 'dark' ? 0.4 : 0.25,
-            zIndex: 0, pointerEvents: 'none'
-          }} />
+          <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: '0 0 20px 20px', zIndex: 0, pointerEvents: 'none' }}>
+            <div style={{
+              position: 'absolute', inset: '-40px',
+              backgroundImage: `url(${userCoverUrl})`,
+              backgroundSize: 'cover', backgroundPosition: 'center',
+              filter: 'blur(30px) saturate(250%)',
+              opacity: theme === 'dark' ? 0.4 : 0.25,
+            }} />
+          </div>
         )}
-        <div className="mobile-header-brand" style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="mobile-header-brand" style={{ position: 'relative', zIndex: 10, display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{ width: '32px', height: '32px', flexShrink: 0, background: 'rgba(99, 102, 241, 0.1)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
             <DotLottieReact
               src="/assets/brand.lottie"
@@ -1121,13 +1122,33 @@ export default function MainApp({ user, onProfileRefresh }) {
             <span className="live-brand-dot" style={{ color: 'var(--pro-primary)' }}>.</span>
           </div>
         </div>
-        <div className="mobile-header-actions" style={{ position: 'relative', zIndex: 1, display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div className="mobile-header-actions" style={{ position: 'relative', zIndex: 50, display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <button
+            className="mobile-header-add-btn"
+            onClick={() => { setEditingBook(null); setShowForm(true); }}
+            title="Add New Book"
+            style={{
+              background: 'linear-gradient(135deg, var(--pro-primary, #6366f1) 0%, var(--pro-accent, #4f46e5) 100%)',
+              color: '#fff',
+              border: 'none',
+              padding: '6px 12px',
+              borderRadius: '99px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: '12px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: '0 2px 10px rgba(99, 102, 241, 0.35)'
+            }}
+          >
+            <Plus size={15} strokeWidth={2.5} />
+            <span>Add</span>
+          </button>
           <button className="mobile-header-btn glass-btn" onClick={toggleTheme} title="Toggle theme">
             {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
           </button>
-          <button className="mobile-header-btn glass-btn" onClick={handleLogout} title="Logout">
-            <LogOut size={16} />
-          </button>
+          <NotificationCenter user={user} onOpenTab={setActiveTab} />
           <div className="mobile-header-avatar" style={{ overflow: 'hidden', border: '2px solid var(--pro-primary)', cursor: 'pointer' }} onClick={() => setShowProfileModal(true)} title="Profile">
             {userAvatarUrl ? (
               <img src={userAvatarUrl} alt="User" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -1135,6 +1156,9 @@ export default function MainApp({ user, onProfileRefresh }) {
               user?.email?.[0]?.toUpperCase()
             )}
           </div>
+          <button className="mobile-header-btn glass-btn mobile-menu-toggle" onClick={() => setMobileMenuOpen(true)} title="Navigation Menu" aria-label="Open menu">
+            <Menu size={18} />
+          </button>
         </div>
       </header>
 
@@ -1492,7 +1516,7 @@ export default function MainApp({ user, onProfileRefresh }) {
         )}
 
         {activeTab !== "users" && (
-          <header className="viewport-header" style={{ position: 'relative', overflow: 'visible', backgroundColor: 'transparent', borderRadius: '24px', padding: '0px', minHeight: 'auto', display: 'flex', alignItems: 'center', margin: '16px 16px 0 16px', gap: '12px', border: 'none' }}>
+          <header className="viewport-header" style={{ position: 'relative', zIndex: 500, overflow: 'visible', backgroundColor: 'transparent', borderRadius: '24px', padding: '0px', minHeight: 'auto', display: 'flex', alignItems: 'center', margin: '16px 16px 0 16px', gap: '12px', border: 'none' }}>
             {userCoverUrl && !isMobile && (
               <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 'inherit', zIndex: 0, pointerEvents: 'none' }}>
                 <div style={{
@@ -1505,9 +1529,11 @@ export default function MainApp({ user, onProfileRefresh }) {
               </div>
             )}
 
-            <div style={{ position: 'relative', zIndex: 1, paddingLeft: '8px', display: 'flex', alignItems: 'center' }}>
-              <NotificationCenter user={user} onOpenTab={setActiveTab} />
-            </div>
+            {!isMobile && (
+              <div style={{ position: 'relative', zIndex: 510, paddingLeft: '8px', display: 'flex', alignItems: 'center' }}>
+                <NotificationCenter user={user} onOpenTab={setActiveTab} />
+              </div>
+            )}
 
             <style>{`
               @media (min-width: 901px) and (max-width: 1200px) {
@@ -1518,7 +1544,6 @@ export default function MainApp({ user, onProfileRefresh }) {
               }
               @media (max-width: 768px) {
                 .top-nav-bar { zoom: 1 !important; }
-              }
               }
             `}</style>
 
@@ -1531,7 +1556,7 @@ export default function MainApp({ user, onProfileRefresh }) {
               flex: 1,
               gap: '12px',
               position: 'relative',
-              zIndex: 1,
+              zIndex: 500,
               overflow: 'visible',
               border: 'none',
               boxShadow: 'none',
@@ -1546,22 +1571,16 @@ export default function MainApp({ user, onProfileRefresh }) {
                 </div>
               )}
 
-              {isSearchFocused && <div style={{ flex: 1, minWidth: '80px' }} />}
-
               <div className="pro-search-wrapper" style={{
-                position: isSearchFocused ? 'absolute' : 'relative',
-                top: isSearchFocused ? '2px' : 'auto',
-                left: isSearchFocused ? '16px' : 'auto',
-                width: isSearchFocused ? 'calc(100% - 32px)' : 'auto',
+                position: 'relative',
                 backgroundColor: 'var(--bg-elevated, var(--bg-card, #FFF))',
                 borderRadius: '24px',
                 border: isSearchFocused ? '2px solid var(--pro-primary, #6366f1)' : 'none',
-                boxShadow: isSearchFocused ? '0 15px 35px rgba(0,0,0,0.15), 0 5px 15px rgba(0,0,0,0.1)' : '0 2px 8px rgba(0,0,0,0.02)',
+                boxShadow: isSearchFocused ? '0 8px 24px rgba(99, 102, 241, 0.2)' : '0 2px 8px rgba(0,0,0,0.02)',
                 margin: 0,
-                flex: isSearchFocused ? 'none' : 1,
-                minWidth: isSearchFocused ? 'none' : '80px',
-                zIndex: isSearchFocused ? 100 : 1,
-                transform: isSearchFocused ? 'scale(1.02)' : 'scale(1)',
+                flex: isSearchFocused ? 1.5 : 1,
+                minWidth: isMobile ? '120px' : '200px',
+                zIndex: 10,
                 transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
                 display: 'flex',
                 alignItems: 'center'
@@ -1651,17 +1670,17 @@ export default function MainApp({ user, onProfileRefresh }) {
                                               position: isMobile ? 'relative' : 'absolute',
                                               top: isMobile ? '8px' : 'calc(100% + 14px)',
                                               right: 0,
-                                              zIndex: 2000,
-                                              width: 'min(460px, calc(100vw - 32px))',
+                                              zIndex: 5000,
+                                              width: isMobile ? '100%' : 'min(460px, calc(100vw - 32px))',
                                               background: 'var(--bg-card, #fff)',
                                               borderRadius: '24px',
-                                              boxShadow: '0 24px 48px rgba(0,0,0,0.12), 0 0 0 1px var(--border)',
-                                              overflow: 'hidden',
+                                              boxShadow: '0 24px 48px rgba(0,0,0,0.18), 0 0 0 1px var(--border)',
+                                              overflow: 'visible',
                                               transformOrigin: 'top right'
                                             }}
                                           >
                                             <div style={{
-                                              padding: '20px 24px',
+                                              padding: isMobile ? '16px' : '20px 24px',
                                               borderBottom: '1px solid var(--border)',
                                               display: 'flex',
                                               alignItems: 'center',
@@ -1700,8 +1719,8 @@ export default function MainApp({ user, onProfileRefresh }) {
                                                 <X size={16} strokeWidth={2.5} />
                                               </button>
                                             </div>
-                                            <div style={{ padding: '24px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', maxHeight: '480px', overflowY: 'auto' }}>
-                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', gridColumn: '1 / -1' }}>
+                                            <div style={{ padding: isMobile ? '16px 12px 24px' : '24px 24px 32px', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? '14px' : '20px', overflow: 'visible' }}>
+                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', gridColumn: '1 / -1', position: 'relative', zIndex: 50 }}>
                                                 <label style={{ fontWeight: 700, color: 'var(--text-2)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                   <Layers size={14} color="var(--pro-primary)" /> Status
                                                 </label>
@@ -1713,7 +1732,7 @@ export default function MainApp({ user, onProfileRefresh }) {
                                                 />
                                               </div>
                     
-                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', gridColumn: '1 / -1' }}>
+                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', gridColumn: '1 / -1', position: 'relative', zIndex: 40 }}>
                                                 <label style={{ fontWeight: 700, color: 'var(--text-2)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                   <BookOpenCheckIcon size={14} color="var(--pro-primary)" /> Reading State
                                                 </label>
@@ -1725,7 +1744,7 @@ export default function MainApp({ user, onProfileRefresh }) {
                                                 />
                                               </div>
                     
-                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', position: 'relative', zIndex: 30 }}>
                                                 <label style={{ fontWeight: 700, color: 'var(--text-2)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                   <LucideBookOpen size={14} color="var(--pro-primary)" /> Publication
                                                 </label>
@@ -1737,7 +1756,7 @@ export default function MainApp({ user, onProfileRefresh }) {
                                                 />
                                               </div>
                     
-                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', position: 'relative', zIndex: 30 }}>
                                                 <label style={{ fontWeight: 700, color: 'var(--text-2)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                   <User size={14} color="var(--pro-primary)" /> Author
                                                 </label>
@@ -1749,7 +1768,7 @@ export default function MainApp({ user, onProfileRefresh }) {
                                                 />
                                               </div>
                     
-                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', gridColumn: '1 / -1', marginTop: '4px' }}>
+                                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', gridColumn: '1 / -1', marginTop: '4px', position: 'relative', zIndex: 20 }}>
                                                 <label style={{ fontWeight: 700, color: 'var(--text-2)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                                   <ArrowUpDown size={14} color="var(--pro-primary)" /> Sort Order
                                                 </label>
@@ -1892,13 +1911,13 @@ export default function MainApp({ user, onProfileRefresh }) {
                               top: 0,
                               right: 0,
                               bottom: 0,
-                              width: '280px',
+                              width: 'min(360px, 92vw)',
                               backgroundColor: 'var(--bg-card, #FFF)',
                               boxShadow: '-4px 0 24px rgba(0,0,0,0.1)',
                               zIndex: 9999,
                               display: 'flex',
                               flexDirection: 'column',
-                              padding: '24px',
+                              padding: '20px 16px',
                               gap: '16px',
                               overflowY: 'auto'
                             }}
@@ -2212,9 +2231,34 @@ export default function MainApp({ user, onProfileRefresh }) {
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
             >
-              <div className="mobile-sidebar-brand">
-                <BookOpen size={28} />
-                <h1 className="brand-title"><span className="live-brand">MyLibrary</span><span className="live-brand-dot">.</span></h1>
+              <div className="mobile-sidebar-brand" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '16px', borderBottom: '1px solid var(--border)', marginBottom: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '32px', height: '32px', flexShrink: 0, background: 'rgba(99, 102, 241, 0.1)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
+                    <DotLottieReact src="/assets/brand.lottie" style={{ width: 22, height: 22, display: 'block' }} loop autoplay />
+                  </div>
+                  <h1 className="brand-title" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.5px' }}>
+                    <span className="live-brand" style={{ background: 'linear-gradient(135deg, var(--pro-primary) 0%, var(--pro-secondary) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>MN-Library</span>
+                    <span className="live-brand-dot" style={{ color: 'var(--pro-primary)' }}>.</span>
+                  </h1>
+                </div>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  style={{
+                    background: 'var(--bg-input, rgba(0,0,0,0.05))',
+                    border: '1px solid var(--border)',
+                    borderRadius: '50%',
+                    width: '32px',
+                    height: '32px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    color: 'var(--text-1)'
+                  }}
+                  title="Close Menu"
+                >
+                  <X size={18} />
+                </button>
               </div>
 
               <nav className="mobile-nav-list">
@@ -2301,20 +2345,18 @@ export default function MainApp({ user, onProfileRefresh }) {
         {(adminViewingUser ? [
           { id: 'library', label: 'Library', icon: <Library size={20} />, count: books.filter(b => b.status !== "wishlist" && !b.isWishlisted).length },
           { id: 'wishlist', label: 'Wishlist', icon: <Heart size={20} />, count: books.filter(b => b.status === "wishlist" || b.isWishlisted).length },
-          { id: 'bulk', label: 'Bulk', icon: <Layers size={20} />, count: null },
-          { id: 'groups', label: 'Groups', icon: <Network size={20} />, count: null },
           { id: 'dashboard', label: 'Dashboard', icon: <LayoutPanelTopIcon size={20} />, count: null },
           { id: 'profile', label: 'Profile', icon: <User size={20} />, count: null, action: () => setSelectedPublicUser(adminViewingUser) },
-          { id: 'support', label: 'Support', icon: <LifeBuoy size={20} />, count: null }
+          { id: 'back', label: 'Back', icon: <X size={20} />, count: null, action: () => { setAdminViewingUser(null); setActiveTab("users"); } }
         ] : [
-          { id: 'library', label: 'Library', icon: <Library size={20} />, count: books.filter(b => b.isWishlisted !== true).length },
-          { id: 'wishlist', label: 'Wishlist', icon: <Heart size={20} />, count: books.filter(b => b.isWishlisted === true).length },
-          { id: 'bin', label: 'Bin', icon: <Trash2 size={20} />, count: binBooks.length },
-          { id: 'bulk', label: 'Bulk', icon: <Layers size={20} />, count: null },
-          { id: 'groups', label: 'Groups', icon: <Network size={20} />, count: null },
-          { id: 'dashboard', label: 'Dashboard', icon: <LayoutPanelTopIcon size={20} />, count: null },
-          { id: 'support', label: 'Support', icon: <LifeBuoy size={20} />, count: null },
-          ...(isAdmin ? [{ id: 'users', label: 'Users', icon: <Users size={20} />, count: null }] : [])
+          { id: 'library', label: 'Library', icon: <Library size={18} />, count: books.filter(b => b.isWishlisted !== true).length },
+          { id: 'wishlist', label: 'Wishlist', icon: <Heart size={18} />, count: books.filter(b => b.isWishlisted === true).length },
+          { id: 'dashboard', label: 'Dashboard', icon: <LayoutPanelTopIcon size={18} />, count: null },
+          { id: 'groups', label: 'Groups', icon: <Network size={18} />, count: null },
+          { id: 'bulk', label: 'Bulk', icon: <Layers size={18} />, count: null },
+          { id: 'bin', label: 'Bin', icon: <Trash2 size={18} />, count: binBooks.length },
+          { id: 'support', label: 'Support', icon: <LifeBuoy size={18} />, count: null },
+          ...(isAdmin ? [{ id: 'users', label: 'Users', icon: <Users size={18} />, count: null }] : [])
         ]).map((item) => (
           <button
             key={item.id}
