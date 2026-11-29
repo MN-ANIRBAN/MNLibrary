@@ -1902,6 +1902,7 @@ export default function MainApp({ user, onProfileRefresh }) {
                             style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9998, backdropFilter: 'blur(4px)' }}
                           />
                           <motion.div
+                            className="mobile-actions-drawer"
                             initial={{ x: '100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '100%' }}

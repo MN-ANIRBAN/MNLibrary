@@ -147,10 +147,10 @@ export default function LandingPage({ onLoginClick, onOpenPrivacy, onOpenTerms }
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          style={{ textAlign: 'center', marginBottom: '4rem' }}
+          style={{ textAlign: 'center', marginBottom: 'clamp(2rem, 5vw, 4rem)' }}
         >
-          <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '1rem', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Everything you need</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem' }}>Manage your books like a pro with our powerful tools.</p>
+          <h2 style={{ fontSize: 'clamp(1.75rem, 5vw, 2.5rem)', fontWeight: '800', marginBottom: '1rem', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Everything you need</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 'clamp(0.95rem, 2.5vw, 1.1rem)' }}>Manage your books like a pro with our powerful tools.</p>
         </motion.div>
 
         <div className="bento-grid">
