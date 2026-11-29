@@ -6,13 +6,39 @@
 
 .flip-card-container {
   width: 100%;
+  max-width: 215px;
+  height: 315px;
   perspective: 1200px;
   position: relative;
   background: transparent;
-  margin-bottom: 24px;
+  margin: 0 auto 20px;
   border: none !important;
   font-family: 'Inter', sans-serif;
-  border-radius: 12px;
+  border-radius: 14px;
+}
+
+@media (max-width: 640px) {
+  .flip-card-container {
+    max-width: 100% !important;
+    height: 255px !important;
+    margin-bottom: 12px !important;
+    border-radius: 12px !important;
+  }
+  .fc-fallback-content .fc-title {
+    font-size: 16px !important;
+    margin: 4px 0 !important;
+  }
+  .fc-fallback-content .fc-author {
+    font-size: 9px !important;
+  }
+  .corner-pill {
+    padding: 3px 7px !important;
+    font-size: 9px !important;
+  }
+  .ribbon-btn {
+    width: 28px !important;
+    height: 28px !important;
+  }
 }
 
 .flip-card-inner {

@@ -80,23 +80,41 @@
 }
 
 /* --- Desktop Header (Viewport Header) --- */
-.viewport-header {
-  background: rgba(15, 23, 42, 0.45) !important;
-  backdrop-filter: blur(20px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
-  border-radius: 20px !important;
-  padding: 12px 24px !important;
-  margin: 16px 24px 0 24px !important;
-  transition: all 0.3s ease !important;
-  z-index: 90 !important;
+@media (min-width: 769px) {
+  .viewport-header {
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+    border-radius: 20px !important;
+    padding: 12px 24px !important;
+    margin: 16px 24px 0 24px !important;
+    transition: all 0.3s ease !important;
+    z-index: 500 !important;
+    overflow: visible !important;
+  }
+
+  [data-theme="light"] .viewport-header {
+    background: rgba(255, 255, 255, 0.6) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03) !important;
+  }
 }
 
-[data-theme="light"] .viewport-header {
-  background: rgba(255, 255, 255, 0.6) !important;
-  border: 1px solid rgba(0, 0, 0, 0.05) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03) !important;
+@media (max-width: 768px) {
+  .viewport-header {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 8px 12px !important;
+    width: auto !important;
+    position: relative !important;
+    z-index: 500 !important;
+    overflow: visible !important;
+  }
 }
 
 /* Header Buttons (Theme, Notification, Profile) */
@@ -167,7 +185,10 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
   padding: 14px 16px !important;
   transition: all 0.3s ease !important;
-  z-index: 90 !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  overflow: visible !important;
 }
 
 [data-theme="light"] .mobile-header {
@@ -214,4 +235,110 @@
 [data-theme="light"] .pro-header.scrolled {
   background: rgba(255, 255, 255, 0.95) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* --- Floating Dock Mobile Bottom Nav (Redesigned & Balanced) --- */
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: max-content !important;
+    max-width: calc(100vw - 20px) !important;
+    z-index: 400 !important;
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 999px !important;
+    padding: 5px 8px !important;
+    backdrop-filter: blur(32px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+  }
+
+  .mobile-bottom-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-btn {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 7px 10px !important;
+    border-radius: 99px !important;
+    color: var(--text-2, #94a3b8) !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    gap: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    cursor: pointer !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-btn.active {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--pro-primary, #6366f1) 0%, var(--pro-accent, #4f46e5) 100%) !important;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.45) !important;
+    padding: 7px 14px !important;
+    gap: 5px !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-btn.active {
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--pro-primary, #6366f1) 0%, var(--pro-accent, #4f46e5) 100%) !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-btn span:not(.mobile-nav-badge) {
+    display: inline-block !important;
+    max-width: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: max-width 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-btn.active span:not(.mobile-nav-badge) {
+    max-width: 80px !important;
+    opacity: 1 !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-badge {
+    position: absolute !important;
+    top: 2px !important;
+    right: 4px !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    border-radius: 99px !important;
+    background: #ef4444 !important;
+    color: #fff !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 3px !important;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5) !important;
+    border: 1.5px solid var(--bg-card, #0f172a) !important;
+  }
 }

@@ -462,7 +462,8 @@ body {
   align-items: center;
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 500;
+  overflow: visible;
   background: rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -10055,11 +10056,22 @@ body {
 
 /* -- Mobile Layout: Hide sidebar, full-width main -- */
 @media (max-width: 768px) {
+  html, body, #root {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+  }
+
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
   .app-container {
     flex-direction: column;
     height: auto;
     min-height: 100vh;
     position: relative;
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
   }
 
   .app-sidebar {
@@ -10248,17 +10260,19 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 20px;
-    background: var(--bg-glass, rgba(255, 255, 255, 0.7));
-    border-radius: 24px;
-    margin: 12px 16px;
-    border: 1px solid var(--border);
+    padding: calc(10px + max(0px, env(safe-area-inset-top))) 16px 10px;
+    background: var(--bg-glass, rgba(255, 255, 255, 0.8));
+    border-radius: 0 0 20px 20px;
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
     position: sticky;
-    top: 12px;
-    z-index: 100;
+    top: 0;
+    z-index: 1000;
+    overflow: visible;
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   }
 
   [data-theme="dark"] .mobile-header {
@@ -10576,9 +10590,16 @@ body {
   .book-grid,
   .bin-grid,
   .book-modern-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px;
-    padding: 0 16px;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+    padding: 0 12px calc(80px + env(safe-area-inset-bottom, 0px)) 12px !important;
+  }
+
+  .flip-card-container {
+    max-width: 100% !important;
+    height: 255px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
   }
 
   .book-list,
@@ -15727,3 +15748,63 @@ body {
     margin-bottom: 2cqw;
   }
 }
+
+/* ================================================================
+   GLOBAL MOBILE DEVICE COMPATIBILITY & OVERLAP PREVENTION
+   Ensures every component is fully visible, well-spaced, and
+   does not overlap any other component on mobile viewports.
+   ================================================================ */
+@media (max-width: 768px) {
+  /* Prevent bottom dock from hiding any content */
+  .main-viewport {
+    padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .main-scroll-area,
+  .main-scroll-area.no-padding {
+    padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Support chat & group chat input bar clearances */
+  .support-chat-input-area,
+  .hd-action-bar {
+    margin-bottom: calc(75px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Bulk update dashboard clearance */
+  .bulk-dash-main {
+    margin-bottom: calc(75px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Floating selection bar in Recycle Bin */
+  .floating-selection-bar {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+
+  /* Custom dropdowns bounded to viewport */
+  .dropdown-list {
+    max-width: min(340px, calc(100vw - 32px)) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Infinite loader clearance */
+  .infinite-loader-container {
+    padding-bottom: 24px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Empty state container spacing */
+  .empty-state-container {
+    padding: 40px 16px calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Admin user controls on small phones */
+  .admin-users-controls {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+}
