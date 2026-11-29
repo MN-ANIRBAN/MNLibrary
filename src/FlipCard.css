@@ -24,20 +24,80 @@
     margin-bottom: 12px !important;
     border-radius: 12px !important;
   }
+  .fc-fallback-content {
+    padding: 0 12px !important;
+  }
   .fc-fallback-content .fc-title {
-    font-size: 16px !important;
+    font-size: 15px !important;
     margin: 4px 0 !important;
   }
   .fc-fallback-content .fc-author {
     font-size: 9px !important;
   }
+  .fc-pos.top-left {
+    top: 8px !important;
+    left: 8px !important;
+    max-width: calc(100% - 42px) !important;
+  }
+  .fc-pos.bottom-left {
+    bottom: 8px !important;
+    left: 8px !important;
+  }
+  .fc-pos.bottom-right {
+    bottom: 8px !important;
+    right: 8px !important;
+    gap: 4px !important;
+  }
   .corner-pill {
-    padding: 3px 7px !important;
-    font-size: 9px !important;
+    height: 26px !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    font-size: 9.5px !important;
+    max-width: 100% !important;
+  }
+  .corner-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fc-bookmark.ribbon-right {
+    right: 4px !important;
+    padding: 4px 0 !important;
   }
   .ribbon-btn {
     width: 28px !important;
     height: 28px !important;
+  }
+  .fc-back-content-wrapper {
+    padding: 10px !important;
+  }
+  .fc-back-header {
+    padding-right: 26px !important;
+  }
+  .fc-back-title {
+    font-size: 14px !important;
+    -webkit-line-clamp: 2 !important;
+    margin-bottom: 4px !important;
+  }
+  .fc-back-author {
+    font-size: 9px !important;
+  }
+  .fc-back-middle {
+    padding-right: 24px !important;
+    margin-top: 6px !important;
+    overflow-y: auto !important;
+    align-items: flex-start !important;
+  }
+  .details-row {
+    padding: 7px 8px !important;
+    gap: 6px !important;
+  }
+  .box-label {
+    font-size: 8px !important;
+  }
+  .box-value {
+    font-size: 10.5px !important;
+    word-break: break-word;
   }
 }
 

@@ -341,4 +341,191 @@
     box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5) !important;
     border: 1.5px solid var(--bg-card, #0f172a) !important;
   }
+
+  /* Override conflicting legacy pill/dot rules from App.css */
+  .mobile-bottom-nav .mobile-nav-active-pill,
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-active-pill,
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-active-pill {
+    display: none !important;
+  }
+
+  .mobile-bottom-nav .mobile-nav-active-dot,
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-active-dot,
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-active-dot {
+    display: none !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-btn,
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-btn {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 7px 10px !important;
+    border-radius: 999px !important;
+    color: var(--text-2, #94a3b8) !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-btn.active,
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-btn.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, var(--pro-primary, #6366f1) 0%, var(--pro-accent, #4f46e5) 100%) !important;
+    padding: 7px 14px !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-btn > span:not(.mobile-nav-badge),
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-btn > span:not(.mobile-nav-badge) {
+    display: inline-block !important;
+  }
+
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-btn:not(.active) .mobile-nav-badge,
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-btn:not(.active) .mobile-nav-badge,
+  [data-theme="light"] .mobile-bottom-nav .mobile-nav-btn.active .mobile-nav-badge,
+  [data-theme="dark"] .mobile-bottom-nav .mobile-nav-btn.active .mobile-nav-badge {
+    top: 2px !important;
+    right: 2px !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    font-size: 9px !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE VIEWPORT, TOUCH & RESPONSIVE POLISH
+   ========================================================================== */
+@media (max-width: 768px) {
+  html,
+  body,
+  #root,
+  .app-container,
+  .main-viewport {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .main-scroll-area,
+  .mobile-sidebar,
+  .modern-body,
+  .edm-body {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Compact, non-clipping mobile header */
+  .mobile-header {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px !important;
+    gap: 8px !important;
+  }
+
+  .mobile-header-brand {
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+
+  .mobile-header-brand .live-brand {
+    font-size: clamp(1rem, 4.3vw, 1.2rem) !important;
+    white-space: nowrap !important;
+  }
+
+  .mobile-header-actions {
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Clean mobile search bar & hide desktop keyboard shortcut pill */
+  .viewport-header {
+    margin: 10px 12px 4px !important;
+    padding: 0 !important;
+  }
+
+  .top-nav-bar {
+    padding: 5px 8px 5px 10px !important;
+    border-radius: 22px !important;
+    gap: 8px !important;
+  }
+
+  .search-shortcut {
+    display: none !important;
+  }
+
+  .pro-search-input {
+    font-size: 16px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="url"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* Position Go-To-Top cleanly above floating bottom dock */
+  .go-to-top-btn {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+    width: 42px !important;
+    height: 42px !important;
+    z-index: 350 !important;
+  }
+
+  /* Mobile Actions Drawer full-width controls */
+  .mobile-actions-drawer {
+    padding-top: calc(18px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .mobile-actions-drawer .btn-pro-advance,
+  .mobile-actions-drawer .btn-pro-reset,
+  .mobile-actions-drawer .btn-add-primary {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 42px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .mobile-header-add-btn {
+    padding: 6px 9px !important;
+  }
+
+  .mobile-header-add-btn span {
+    display: none !important;
+  }
+
+  .mobile-header-btn,
+  .mobile-header-avatar {
+    width: 32px !important;
+    height: 32px !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .book-grid,
+  .bin-grid,
+  .book-modern-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+}
+
+/* Prevent sticky hover transforms on touchscreens */
+@media (hover: none) {
+  .glass-btn:hover,
+  .corner-pill:hover,
+  .ribbon-btn:hover,
+  .bare-icon-btn:hover,
+  .bento-card:hover {
+    transform: none !important;
+  }
 }
