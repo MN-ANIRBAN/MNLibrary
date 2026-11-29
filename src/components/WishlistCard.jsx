@@ -11,7 +11,9 @@ const STATUS_CONFIG = {
 
 export default function WishlistCard({ book, ownData, onStatusChange, onDelete, onEdit, onImageClick, isReadOnly, isOwnerMine, isAdmin, isAuthorized }) {
   const [showStatusMenu, setShowStatusMenu] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const [failedCoverUrl, setFailedCoverUrl] = useState(null);
+  const imageError = Boolean(book.frontCoverUrl) && failedCoverUrl === book.frontCoverUrl;
+  const setImageError = (failed) => setFailedCoverUrl(failed ? (book.frontCoverUrl || null) : null);
   const statusRef = useRef(null);
 
   useEffect(() => {

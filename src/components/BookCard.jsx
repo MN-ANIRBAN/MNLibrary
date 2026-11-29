@@ -24,7 +24,10 @@ export default function BookCard({ book, onEdit, onDelete, onStatusChange, myNam
   const [showOwnerMenu, setShowOwnerMenu] = useState(false);
   const [showActivityLog, setShowActivityLog] = useState(false);
   const [showImageModal, setShowImageModal] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const [failedCoverKey, setFailedCoverKey] = useState(null);
+  const coverKey = `${book.frontCoverUrl || ""}|${book.backCoverUrl || ""}`;
+  const imageError = failedCoverKey === coverKey;
+  const setImageError = (failed) => setFailedCoverKey(failed ? coverKey : null);
   const statusRef = useRef(null);
   const ownerRef = useRef(null);
 

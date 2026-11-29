@@ -410,7 +410,7 @@
 /* ── Mobile Responsive Trifold Modal ── */
 @media (max-width: 768px) {
   .trifold-overlay {
-    padding: 8px;
+    padding: 0;
     align-items: flex-end;
   }
 
@@ -420,10 +420,10 @@
     min-height: unset !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: 90dvh !important;
-    max-height: 90dvh !important;
+    height: 86dvh !important;
+    max-height: 86dvh !important;
     background: var(--bg-card, #0f172a) !important;
-    border-radius: 28px 28px 0 0 !important;
+    border-radius: 24px 24px 0 0 !important;
     border: 1px solid var(--border) !important;
     overflow: hidden !important;
     display: flex !important;
@@ -515,19 +515,23 @@
   }
 
   .trifold-close-btn {
-    top: 8px !important;
-    right: 8px !important;
-    width: 32px !important;
-    height: 32px !important;
+    top: max(10px, env(safe-area-inset-top, 10px)) !important;
+    right: 12px !important;
+    width: 36px !important;
+    height: 36px !important;
     padding: 0 !important;
   }
 
   .trifold-save-btn {
-    top: 8px !important;
-    right: 48px !important;
-    height: 32px !important;
-    padding: 0 12px !important;
-    font-size: 11px !important;
+    top: max(10px, env(safe-area-inset-top, 10px)) !important;
+    right: 56px !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    font-size: 12px !important;
+  }
+
+  .right-panel-scrollable {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .crease-shadow-left,

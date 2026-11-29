@@ -34,7 +34,9 @@ const getVariant = (id) => {
 };
 
 export default function BinCard({ book, onRestore, onPermanentDelete, selectedBinBooks, toggleBinSelection, requestConfirm, currentUser }) {
-  const [imageError, setImageError] = useState(false);
+  const [failedCoverUrl, setFailedCoverUrl] = useState(null);
+  const imageError = Boolean(book.frontCoverUrl) && failedCoverUrl === book.frontCoverUrl;
+  const setImageError = (failed) => setFailedCoverUrl(failed ? (book.frontCoverUrl || null) : null);
   const isAdmin = currentUser?.profile?.role === 'admin';
   const isAuthorized = isAdmin || (currentUser && book.userId === currentUser.id);
   const isSelected = selectedBinBooks?.has(book.id) || false;
