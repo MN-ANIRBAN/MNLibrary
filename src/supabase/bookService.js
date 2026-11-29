@@ -1,9 +1,18 @@
 import { supabase } from "./config";
-import { REALTIME } from "../config/security";
+import { createRealtimeChannel } from "../utils/realtimeChannel";
 
 const TABLE_BOOKS = "books";
 const TABLE_BULK_LOGS = "bulkLogs";
 const MAX_RETRIES = 3;
+
+const isAuthOrPermissionError = (error) => {
+  const msg = error?.message?.toLowerCase() || '';
+  return (
+    error?.code === '42501' ||
+    msg.includes('permission denied') ||
+    msg.includes('jwt')
+  );
+};
 
 // Helper to handle retries for initial fetch
 const fetchWithRetry = async (queryFn, retries = MAX_RETRIES) => {
@@ -69,7 +78,10 @@ export const subscribeToBooks = (callback, userId, showDeleted = false, errorCal
         callback([...currentData]);
       }
     } catch (error) {
-      if (errorCallback && !error.message?.toLowerCase().includes('permission denied') && error.message !== "RPC_MISSING_BOOKS") {
+      if (!isSubscribed) return;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      if (errorCallback && !isAuthOrPermissionError(error) && error.message !== "RPC_MISSING_BOOKS") {
         errorCallback(error);
       }
     }
@@ -77,76 +89,51 @@ export const subscribeToBooks = (callback, userId, showDeleted = false, errorCal
 
   fetchInitial();
 
-  // 2. Subscribe to real-time changes with reconnection handling
-  let reconnectAttempts = 0;
-  let channelRef = { current: null };
+  // 2. Subscribe to real-time changes with resilient reconnection
+  return createRealtimeChannel({
+    channelName: `public:${TABLE_BOOKS}:${showDeleted ? 'bin' : 'active'}:${userId}`,
+    table: TABLE_BOOKS,
+    filter: `userId=eq.${userId}`,
+    onPayload: (payload) => {
+      if (!isSubscribed) return;
+      if (!currentData) {
+        fetchInitial();
+        return;
+      }
 
-  const createChannel = () => {
-    const ch = supabase.channel(`public:${TABLE_BOOKS}:${showDeleted ? 'bin' : 'active'}:${Date.now()}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: TABLE_BOOKS,
-          filter: `userId=eq.${userId}`
-        },
-        (payload) => {
-          if (!isSubscribed || !currentData) return;
-
-          let updated = [...currentData];
-          if (payload.eventType === 'INSERT') {
-            const isVisible = showDeleted ? payload.new.deletedAt != null : payload.new.deletedAt == null;
-            if (isVisible) updated.push(payload.new);
-          } else if (payload.eventType === 'UPDATE') {
-            const isVisible = showDeleted ? payload.new.deletedAt != null : payload.new.deletedAt == null;
-            const existingIndex = updated.findIndex(b => b.id === payload.new.id);
-            if (existingIndex >= 0) {
-              if (isVisible) updated[existingIndex] = payload.new;
-              else updated.splice(existingIndex, 1);
-            } else if (isVisible) {
-              updated.push(payload.new);
-            }
-          } else if (payload.eventType === 'DELETE') {
-            updated = updated.filter(b => b.id !== payload.old.id);
-          }
-
-          currentData = updated;
-          callback([...currentData]);
+      let updated = [...currentData];
+      if (payload.eventType === 'INSERT') {
+        const isVisible = showDeleted ? payload.new.deletedAt != null : payload.new.deletedAt == null;
+        if (isVisible && !updated.some(b => b.id === payload.new.id)) {
+          updated.push(payload.new);
         }
-      )
-      .subscribe((status) => {
-        if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && isSubscribed) {
-          if (reconnectAttempts < REALTIME.MAX_RECONNECT_ATTEMPTS) {
-            reconnectAttempts++;
-            const delay = REALTIME.RECONNECT_BASE_MS * Math.pow(2, reconnectAttempts - 1);
-            console.warn(`[subscribeToBooks] Channel ${status}, reconnecting in ${delay}ms (attempt ${reconnectAttempts})`);
-            setTimeout(() => {
-              if (!isSubscribed) return;
-              if (channelRef.current) supabase.removeChannel(channelRef.current);
-              channelRef.current = createChannel();
-            }, delay);
-          } else {
-            console.error('[subscribeToBooks] Max reconnect attempts reached.');
-            if (errorCallback) errorCallback(new Error('Realtime connection lost. Please refresh the page.'));
-          }
-        } else if (status === 'SUBSCRIBED') {
-          reconnectAttempts = 0; // Reset on successful reconnect
+      } else if (payload.eventType === 'UPDATE') {
+        const isVisible = showDeleted ? payload.new.deletedAt != null : payload.new.deletedAt == null;
+        const existingIndex = updated.findIndex(b => b.id === payload.new.id);
+        if (existingIndex >= 0) {
+          if (isVisible) updated[existingIndex] = payload.new;
+          else updated.splice(existingIndex, 1);
+        } else if (isVisible) {
+          updated.push(payload.new);
         }
-      });
-    return ch;
-  };
+      } else if (payload.eventType === 'DELETE') {
+        updated = updated.filter(b => b.id !== payload.old.id);
+      }
 
-  channelRef.current = createChannel();
-
-  return () => {
-    isSubscribed = false;
-    if (channelRef.current) supabase.removeChannel(channelRef.current);
-  };
+      currentData = updated;
+      callback([...currentData]);
+    },
+    onReconnect: () => {
+      if (isSubscribed) fetchInitial();
+    },
+    onMaxRetries: () => {
+      console.warn(`[subscribeToBooks:${showDeleted ? 'bin' : 'active'}] Realtime paused; initial data remains loaded and will re-sync when back online.`);
+    },
+  });
 };
 
 export const subscribeToBulkLogs = (callback, userId, errorCallback = null, role = 'user') => {
-  if (!userId) return null;
+  if (!userId) return () => { };
 
   let isSubscribed = true;
   let currentData = null;
@@ -200,8 +187,11 @@ export const subscribeToBulkLogs = (callback, userId, errorCallback = null, role
         callback([...currentData]);
       }
     } catch (error) {
+      if (!isSubscribed) return;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
       console.error(`[subscribeToBulkLogs] Error fetching:`, error);
-      if (errorCallback && !error.message?.toLowerCase().includes('permission denied')) {
+      if (errorCallback && !isAuthOrPermissionError(error) && error.message !== "RPC_MISSING_BULKLOGS") {
         errorCallback(error);
       }
     }
@@ -209,70 +199,41 @@ export const subscribeToBulkLogs = (callback, userId, errorCallback = null, role
 
   fetchInitial();
 
-  // Reconnection logic — same pattern as subscribeToBooks
-  let reconnectAttempts = 0;
-  let channelRef = { current: null };
+  return createRealtimeChannel({
+    channelName: `public:${TABLE_BULK_LOGS}:${userId}`,
+    table: TABLE_BULK_LOGS,
+    filter: `userId=eq.${userId}`,
+    onPayload: (payload) => {
+      if (!isSubscribed) return;
+      if (!currentData) {
+        fetchInitial();
+        return;
+      }
 
-  const createChannel = () => {
-    const ch = supabase.channel(`public:${TABLE_BULK_LOGS}:${userId}:${Date.now()}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: TABLE_BULK_LOGS,
-          filter: `userId=eq.${userId}`
-        },
-        (payload) => {
-          if (!isSubscribed || !currentData) return;
-
-          let updated = [...currentData];
-          if (payload.eventType === 'INSERT') {
-            updated.unshift(parseLog(payload.new));
-          } else if (payload.eventType === 'UPDATE') {
-            const existingIndex = updated.findIndex(b => b.id === payload.new.id);
-            if (existingIndex >= 0) {
-              updated[existingIndex] = parseLog(payload.new);
-            } else {
-              updated.unshift(parseLog(payload.new));
-            }
-          } else if (payload.eventType === 'DELETE') {
-            updated = updated.filter(b => b.id !== payload.old.id);
-          }
-
-          updated.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-          currentData = updated;
-          callback([...currentData]);
+      let updated = [...currentData];
+      if (payload.eventType === 'INSERT') {
+        if (!updated.some(b => b.id === payload.new.id)) {
+          updated.unshift(parseLog(payload.new));
         }
-      )
-      .subscribe((status) => {
-        if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && isSubscribed) {
-          if (reconnectAttempts < REALTIME.MAX_RECONNECT_ATTEMPTS) {
-            reconnectAttempts++;
-            const delay = REALTIME.RECONNECT_BASE_MS * Math.pow(2, reconnectAttempts - 1);
-            console.warn(`[subscribeToBulkLogs] ${status}, reconnecting in ${delay}ms (attempt ${reconnectAttempts})`);
-            setTimeout(() => {
-              if (!isSubscribed) return;
-              if (channelRef.current) supabase.removeChannel(channelRef.current);
-              channelRef.current = createChannel();
-            }, delay);
-          } else {
-            console.error('[subscribeToBulkLogs] Max reconnect attempts reached.');
-            if (errorCallback) errorCallback(new Error('Realtime connection lost. Please refresh.'));
-          }
-        } else if (status === 'SUBSCRIBED') {
-          reconnectAttempts = 0;
+      } else if (payload.eventType === 'UPDATE') {
+        const existingIndex = updated.findIndex(b => b.id === payload.new.id);
+        if (existingIndex >= 0) {
+          updated[existingIndex] = parseLog(payload.new);
+        } else {
+          updated.unshift(parseLog(payload.new));
         }
-      });
-    return ch;
-  };
+      } else if (payload.eventType === 'DELETE') {
+        updated = updated.filter(b => b.id !== payload.old.id);
+      }
 
-  channelRef.current = createChannel();
-
-  return () => {
-    isSubscribed = false;
-    if (channelRef.current) supabase.removeChannel(channelRef.current);
-  };
+      updated.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      currentData = updated;
+      callback([...currentData]);
+    },
+    onReconnect: () => {
+      if (isSubscribed) fetchInitial();
+    },
+  });
 };
 
 export const addBook = async (bookData) => {

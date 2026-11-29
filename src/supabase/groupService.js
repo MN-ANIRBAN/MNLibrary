@@ -1,39 +1,21 @@
 import { supabase } from "./config";
-import { REALTIME } from "../config/security";
-import imageCompression from 'browser-image-compression';
+import { uploadImageToImageKit } from "../utils/imageUpload";
+import { createRealtimeChannel } from "../utils/realtimeChannel";
 
 const TABLE_GROUPS = "groups";
 const TABLE_GROUP_MEMBERS = "group_members";
 const TABLE_GROUP_MESSAGES = "group_messages";
 
-export const uploadToImgBB = async (imageFile) => {
-  let fileToUpload = imageFile;
-  if (imageFile && imageFile.type && imageFile.type.startsWith('image/')) {
-    try {
-      fileToUpload = await imageCompression(imageFile, {
-        maxSizeMB: 0.2,
-        maxWidthOrHeight: 800,
-        useWebWorker: true,
-      });
-    } catch (e) {
-      console.error("Compression failed in group upload:", e);
-    }
-  }
-
-  const formData = new FormData();
-  formData.append("image", fileToUpload);
-  
-  const response = await fetch(`/api/imgbb`, {
-    method: "POST",
-    body: formData,
+export const uploadGroupImage = async (imageFile) => {
+  const { url } = await uploadImageToImageKit(imageFile, {
+    folder: "/groups",
+    compression: {
+      maxSizeMB: 0.2,
+      maxWidthOrHeight: 800,
+      useWebWorker: true,
+    },
   });
-  
-  const data = await response.json();
-  if (data.success) {
-    return data.data.url;
-  } else {
-    throw new Error(data.error?.message || "Failed to upload image to ImgBB");
-  }
+  return url;
 };
 
 // Helper to handle retries for initial fetch
@@ -55,56 +37,16 @@ const fetchWithRetry = async (queryFn, retries = 3) => {
 };
 
 // ─── Shared reconnect-aware channel factory ──────────────────────────────────
-const makeReconnectChannel = (channelName, table, filter, onEvent, errorCallback, maxAttempts = 5, baseMs = 2000) => {
-  let reconnectAttempts = 0;
-  let isActive = true;
-  let channelRef = { current: null };
-
-  const create = () => {
-    // Use a unique channel name per creation to avoid Supabase's
-    // "cannot add callbacks after subscribe()" error on rapid re-renders (HMR / Strict Mode)
-    // Date.now() is not enough as HMR triggers multiple calls in the exact same millisecond.
-    const uniqueName = `${channelName}:${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    let ch = supabase.channel(uniqueName);
-
-    // Only add filter when it's a non-empty string
-    const pgConfig = { event: '*', schema: 'public', table };
-    if (filter && typeof filter === 'string') pgConfig.filter = filter;
-
-    ch = ch.on('postgres_changes', pgConfig, () => {
-        if (isActive) onEvent();
-      })
-      .subscribe((status) => {
-        if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && isActive) {
-          if (reconnectAttempts < maxAttempts) {
-            reconnectAttempts++;
-            const delay = baseMs * Math.pow(2, reconnectAttempts - 1);
-            console.warn(`[${channelName}] ${status}, reconnecting in ${delay}ms (attempt ${reconnectAttempts})`);
-            setTimeout(() => {
-              if (!isActive) return;
-              if (channelRef.current) supabase.removeChannel(channelRef.current);
-              channelRef.current = create();
-            }, delay);
-          } else {
-            console.error(`[${channelName}] Max reconnect attempts reached.`);
-            if (errorCallback) errorCallback(new Error('Realtime connection lost. Please refresh.'));
-          }
-        } else if (status === 'SUBSCRIBED') {
-          reconnectAttempts = 0;
-        }
-      });
-    return ch;
-  };
-
-  channelRef.current = create();
-  return () => {
-    isActive = false;
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
-      channelRef.current = null;
-    }
-  };
-};
+const makeReconnectChannel = (channelName, table, filter, onEvent, _errorCallback, maxAttempts = 5, baseMs = 2000) =>
+  createRealtimeChannel({
+    channelName,
+    table,
+    filter,
+    onPayload: onEvent,
+    onReconnect: onEvent,
+    maxAttempts,
+    baseDelayMs: baseMs,
+  });
 
 // ─── Groups Subscription ────────────────────────────────────────────────────
 
@@ -460,57 +402,25 @@ export const sendGroupMessage = async (groupId, userId, senderEmail, senderName,
 
 export const subscribeToGroupMessages = (groupId, callback) => {
   // Initial fetch of existing messages
-  fetchGroupMessages(groupId).then(callback).catch(console.error);
-
-  // Subscribe to new real-time messages with reconnection
-  let isActive = true;
-  let reconnectAttempts = 0;
-  let channelRef = { current: null };
-
-  const createChannel = () => {
-    // Generate a truly unique name to prevent HMR / Strict Mode cache collisions
-    const uniqueName = `group-chat-${groupId}:${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const ch = supabase
-      .channel(uniqueName)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: TABLE_GROUP_MESSAGES,
-          filter: `group_id=eq.${groupId}`
-        },
-        (payload) => {
-          if (isActive && payload.new) {
-            callback(prev => [...(Array.isArray(prev) ? prev : []), payload.new]);
-          }
-        }
-      )
-      .subscribe((status) => {
-        if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && isActive) {
-          if (reconnectAttempts < REALTIME.MAX_RECONNECT_ATTEMPTS) {
-            reconnectAttempts++;
-            const delay = REALTIME.RECONNECT_BASE_MS * Math.pow(2, reconnectAttempts - 1);
-            console.warn(`[GroupChat:${groupId}] ${status}, reconnecting in ${delay}ms (attempt ${reconnectAttempts})`);
-            setTimeout(() => {
-              if (!isActive) return;
-              if (channelRef.current) supabase.removeChannel(channelRef.current);
-              channelRef.current = createChannel();
-            }, delay);
-          } else {
-            console.error(`[GroupChat:${groupId}] Max reconnect attempts reached.`);
-          }
-        } else if (status === 'SUBSCRIBED') {
-          reconnectAttempts = 0;
-        }
-      });
-    return ch;
+  const loadMessages = () => {
+    fetchGroupMessages(groupId).then(callback).catch(console.error);
   };
 
-  channelRef.current = createChannel();
+  loadMessages();
 
-  return () => {
-    isActive = false;
-    if (channelRef.current) supabase.removeChannel(channelRef.current);
-  };
+  return createRealtimeChannel({
+    channelName: `group-chat-${groupId}`,
+    table: TABLE_GROUP_MESSAGES,
+    event: 'INSERT',
+    filter: `group_id=eq.${groupId}`,
+    onPayload: (payload) => {
+      if (payload.new) {
+        callback(prev => {
+          const list = Array.isArray(prev) ? prev : [];
+          return list.some(m => m.id === payload.new.id) ? list : [...list, payload.new];
+        });
+      }
+    },
+    onReconnect: loadMessages,
+  });
 };
