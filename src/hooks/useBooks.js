@@ -25,107 +25,8 @@ export const useBooks = (user, targetUserId = null) => {
     const [loading, setLoading] = useState(true);
     const unsubscribeRef = useRef({ active: null, bin: null, bulk: null });
     const retryCountRef = useRef(0);
-
-    // Pure realtime listener
-    useEffect(() => {
-        if (!userId) {
-            setBooks([]);
-            setBinBooks([]);
-            setBulkLogs([]);
-            setLoading(false);
-            return;
-        }
-
-        setLoading(true);
-        retryCountRef.current = 0;
-
-        // Load from TTL-aware cache instantly
-        try {
-            const cached = cacheGet(cacheKeys.books(userId));
-            if (Array.isArray(cached) && cached.length > 0) {
-                setBooks(cached);
-                setLoading(false); // Instantly hide loading if cache exists
-            }
-        } catch (e) {
-            console.error("Cache load error:", e);
-        }
-
-        // Cleanup previous
-        const cleanup = () => {
-            if (unsubscribeRef.current.active) {
-                unsubscribeRef.current.active();
-                unsubscribeRef.current.active = null;
-            }
-            if (unsubscribeRef.current.bin) {
-                unsubscribeRef.current.bin();
-                unsubscribeRef.current.bin = null;
-            }
-            if (unsubscribeRef.current.bulk) {
-                unsubscribeRef.current.bulk();
-                unsubscribeRef.current.bulk = null;
-            }
-        };
-
-        // Active books
-        unsubscribeRef.current.active = subscribeToBooks(
-            (data) => {
-                const activeBooks = data.filter(book => {
-                    if (book.deletedAt) return false;
-                    if (Array.isArray(book.activityLog)) {
-                        return !book.activityLog.some(log => log.type === 'hidden' && (log.userId === userId || log.by === userId));
-                    }
-                    return true;
-                });
-                const sortedBooks = activeBooks.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-                setBooks(sortedBooks);
-                setLoading(false);
-
-                try {
-                    cacheSet(cacheKeys.books(userId), sortedBooks, CACHE.BOOKS_TTL_MS);
-                } catch (e) {
-                    console.error("Cache save error:", e);
-                }
-
-                if (data.length === 0) {
-
-                } else {
-
-                }
-            },
-            userId,
-            false,
-            (error) => {
-                console.error("Active books fetch error:", error);
-                handleSnapshotError("active", error);
-            },
-            role
-        );
-
-        // Bin books (30 days cutoff)
-        unsubscribeRef.current.bin = subscribeToBooks(
-            (data) => {
-                const cutoff = Date.now() / 1000 - 30 * 24 * 3600;
-                const filteredBin = data.filter(b => b.deletedAt);
-                setBinBooks(filteredBin);
-            },
-            userId,
-            true,
-            (error) => handleSnapshotError("bin", error),
-            role
-        );
-
-        // Bulk logs
-        unsubscribeRef.current.bulk = subscribeToBulkLogs(
-            (data) => {
-                setBulkLogs(data);
-            },
-            userId,
-            (error) => handleSnapshotError("bulk", error),
-            role
-        );
-
-        return cleanup;
-    }, [userId, role]);
+    const retryTimerRef = useRef(null);
+    const [retryTick, setRetryTick] = useState(0);
 
     const handleSnapshotError = useCallback((type, error) => {
         if (error.message === "RPC_MISSING_BOOKS") {
@@ -165,13 +66,131 @@ GRANT EXECUTE ON FUNCTION admin_get_user_bulk_logs(uuid) TO authenticated;
             return;
         }
 
+        // Bulk logs are secondary history; never interrupt or reload the app over them
+        if (type === "bulk") {
+            console.warn("Bulk logs sync error:", error);
+            return;
+        }
+
         console.error(`Snapshot error (${type}):`, error);
-        toast.error(`Realtime sync error. Retrying...`);
-        if (retryCountRef.current < 3) {
+        setLoading(false);
+
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            toast.error("You are offline. Data will sync when connection returns.", { id: "books-sync-error" });
+            return;
+        }
+
+        toast.error(getUserFacingError(error, "BooksSync"), { id: "books-sync-error" });
+
+        if (retryCountRef.current < 3 && !retryTimerRef.current) {
             retryCountRef.current++;
-            setTimeout(() => window.location.reload(), 5000 * retryCountRef.current);
+            const delay = 3000 * retryCountRef.current;
+            retryTimerRef.current = setTimeout(() => {
+                retryTimerRef.current = null;
+                setRetryTick((t) => t + 1);
+            }, delay);
         }
     }, []);
+
+    // Pure realtime listener
+    useEffect(() => {
+        if (!userId) {
+            setBooks([]);
+            setBinBooks([]);
+            setBulkLogs([]);
+            setLoading(false);
+            return;
+        }
+
+        setLoading(true);
+
+        // Load from TTL-aware cache instantly
+        try {
+            const cached = cacheGet(cacheKeys.books(userId));
+            if (Array.isArray(cached) && cached.length > 0) {
+                setBooks(cached);
+                setLoading(false); // Instantly hide loading if cache exists
+            }
+        } catch (e) {
+            console.error("Cache load error:", e);
+        }
+
+        // Cleanup previous
+        const cleanup = () => {
+            if (retryTimerRef.current) {
+                clearTimeout(retryTimerRef.current);
+                retryTimerRef.current = null;
+            }
+            if (unsubscribeRef.current.active) {
+                unsubscribeRef.current.active();
+                unsubscribeRef.current.active = null;
+            }
+            if (unsubscribeRef.current.bin) {
+                unsubscribeRef.current.bin();
+                unsubscribeRef.current.bin = null;
+            }
+            if (unsubscribeRef.current.bulk) {
+                unsubscribeRef.current.bulk();
+                unsubscribeRef.current.bulk = null;
+            }
+        };
+
+        // Active books
+        unsubscribeRef.current.active = subscribeToBooks(
+            (data) => {
+                retryCountRef.current = 0;
+                toast.dismiss("books-sync-error");
+
+                const activeBooks = data.filter(book => {
+                    if (book.deletedAt) return false;
+                    if (Array.isArray(book.activityLog)) {
+                        return !book.activityLog.some(log => log.type === 'hidden' && (log.userId === userId || log.by === userId));
+                    }
+                    return true;
+                });
+                const sortedBooks = activeBooks.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+                setBooks(sortedBooks);
+                setLoading(false);
+
+                try {
+                    cacheSet(cacheKeys.books(userId), sortedBooks, CACHE.BOOKS_TTL_MS);
+                } catch (e) {
+                    console.error("Cache save error:", e);
+                }
+            },
+            userId,
+            false,
+            (error) => {
+                console.error("Active books fetch error:", error);
+                handleSnapshotError("active", error);
+            },
+            role
+        );
+
+        // Bin books (30 days cutoff)
+        unsubscribeRef.current.bin = subscribeToBooks(
+            (data) => {
+                const filteredBin = data.filter(b => b.deletedAt);
+                setBinBooks(filteredBin);
+            },
+            userId,
+            true,
+            (error) => handleSnapshotError("bin", error),
+            role
+        );
+
+        // Bulk logs
+        unsubscribeRef.current.bulk = subscribeToBulkLogs(
+            (data) => {
+                setBulkLogs(data);
+            },
+            userId,
+            (error) => handleSnapshotError("bulk", error),
+            role
+        );
+
+        return cleanup;
+    }, [userId, role, retryTick, handleSnapshotError]);
 
     const autoPurgeBin = useCallback(async () => {
         if (!userId) return;

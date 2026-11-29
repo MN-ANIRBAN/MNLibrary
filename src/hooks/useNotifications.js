@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../supabase/config';
-import { REALTIME } from '../config/security';
+import { createRealtimeChannel } from '../utils/realtimeChannel';
 
 export function useNotifications(user) {
   const [notifications, setNotifications] = useState([]);
@@ -25,55 +25,14 @@ export function useNotifications(user) {
 
     fetchNotifications();
 
-    // ── Realtime channel with exponential-backoff reconnection ──────────────
-    const channelName = `public:system_notifications:user_${user.id}`;
-    let reconnectAttempts = 0;
-    let isSubscribed = true;
-    let channelRef = { current: null };
-
-    const createChannel = () => {
-      const ch = supabase
-        .channel(`${channelName}:${Date.now()}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'system_notifications',
-            filter: `user_id=eq.${user.id}`,
-          },
-          () => {
-            // Re-fetch the full list on any change for accuracy
-            if (isSubscribed) fetchNotifications();
-          }
-        )
-        .subscribe((status) => {
-          if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') && isSubscribed) {
-            if (reconnectAttempts < REALTIME.MAX_RECONNECT_ATTEMPTS) {
-              reconnectAttempts++;
-              const delay = REALTIME.RECONNECT_BASE_MS * Math.pow(2, reconnectAttempts - 1);
-              console.warn(`[useNotifications] ${status}, reconnecting in ${delay}ms (attempt ${reconnectAttempts})`);
-              setTimeout(() => {
-                if (!isSubscribed) return;
-                if (channelRef.current) supabase.removeChannel(channelRef.current);
-                channelRef.current = createChannel();
-              }, delay);
-            } else {
-              console.error('[useNotifications] Max reconnect attempts reached.');
-            }
-          } else if (status === 'SUBSCRIBED') {
-            reconnectAttempts = 0; // Reset on successful reconnect
-          }
-        });
-      return ch;
-    };
-
-    channelRef.current = createChannel();
-
-    return () => {
-      isSubscribed = false;
-      if (channelRef.current) supabase.removeChannel(channelRef.current);
-    };
+    // ── Resilient Realtime channel ────────────────────────────────────────
+    return createRealtimeChannel({
+      channelName: `public:system_notifications:user_${user.id}`,
+      table: 'system_notifications',
+      filter: `user_id=eq.${user.id}`,
+      onPayload: () => fetchNotifications(),
+      onReconnect: () => fetchNotifications(),
+    });
   }, [user, fetchNotifications]);
 
   const markAsRead = async (id) => {
